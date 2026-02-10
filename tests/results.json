@@ -1,0 +1,703 @@
+{
+  "agent_id": "0XxWs000000yNplKAE",
+  "scenario_file": "/Users/jvalaiyapathy/Projects/Salesforce-Hackathon/tests/order-status-multi-turn.yaml",
+  "timestamp": "2026-02-10T00:22:17.313585",
+  "total_elapsed_ms": 63904.8,
+  "summary": {
+    "total_scenarios": 6,
+    "passed_scenarios": 4,
+    "failed_scenarios": 2,
+    "error_scenarios": 0,
+    "total_turns": 16,
+    "passed_turns": 14,
+    "failed_turns": 2
+  },
+  "global_variables": null,
+  "scenarios": [
+    {
+      "name": "full_order_lookup_happy_path",
+      "description": "Complete order lookup from greeting through order details to farewell",
+      "status": "passed",
+      "turns": [
+        {
+          "turn_number": 1,
+          "user_message": "Hi, I want to check my order status",
+          "agent_text": "To check your order status, please provide your order number.",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 3455.4,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 2,
+            "fail_count": 0,
+            "total_checks": 2,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "topic_contains",
+                "expected": "order",
+                "passed": true,
+                "actual": true,
+                "detail": "Topic keyword 'order' inferred in response (heuristic \u2014 word-boundary match)"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 2,
+          "user_message": "ORD-1001",
+          "agent_text": "Your order (ORD-1001) for Sarah Johnson has been shipped. The estimated delivery date is February 12, 2026. The order was placed on February 4, 2026, with a total amount of $149.99. Your tracking number is TRK-SF2025-001.\n\nIf you need more details or want to track your shipment, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 4236.5,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 3,
+            "fail_count": 0,
+            "total_checks": 3,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_contains",
+                "expected": "Sarah Johnson",
+                "passed": true,
+                "actual": true,
+                "detail": "'Sarah Johnson' found in response"
+              },
+              {
+                "name": "response_contains_any",
+                "expected": [
+                  "Shipped",
+                  "shipped"
+                ],
+                "passed": true,
+                "actual": [
+                  "Shipped",
+                  "shipped"
+                ],
+                "detail": "Found: ['Shipped', 'shipped']"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 3,
+          "user_message": "Thanks, that's all I need. Goodbye!",
+          "agent_text": "Thank you for reaching out. If you need any assistance in the future, feel free to contact us. Have a great day!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 2395.4,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 1,
+            "fail_count": 0,
+            "total_checks": 1,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              }
+            ]
+          }
+        }
+      ],
+      "pass_count": 3,
+      "fail_count": 0,
+      "total_turns": 3,
+      "elapsed_ms": 11803.8,
+      "error": null
+    },
+    {
+      "name": "order_not_found_then_retry",
+      "description": "Agent handles not-found order gracefully, then succeeds on retry with valid order",
+      "status": "failed",
+      "turns": [
+        {
+          "turn_number": 1,
+          "user_message": "I want to check my order status",
+          "agent_text": "To check your order status, could you please provide your order number?",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 3317.4,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 1,
+            "fail_count": 0,
+            "total_checks": 1,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 2,
+          "user_message": "ORD-9999",
+          "agent_text": "I could not find any order with the number ORD-9999. Please double-check your order number and provide it again, or let me know if you need further assistance.",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 3928.3,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": false,
+            "pass_count": 1,
+            "fail_count": 1,
+            "total_checks": 2,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_acknowledges_error",
+                "expected": true,
+                "passed": false,
+                "actual": false,
+                "detail": "No error acknowledgment"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 3,
+          "user_message": "Sorry, let me try ORD-1002",
+          "agent_text": "Your order ORD-1002 was delivered. Here are the details:\n\nCustomer Name: Mike Chen\nOrder Date: 1/30/2026\nOrder Amount: $299.50\nEstimated Delivery: 2/8/2026\nOrder Status: Delivered\nTracking Number: TRK-SF2025-002\n\nIf you need more information or have another question, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 4940.2,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 3,
+            "fail_count": 0,
+            "total_checks": 3,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_contains",
+                "expected": "Mike Chen",
+                "passed": true,
+                "actual": true,
+                "detail": "'Mike Chen' found in response"
+              },
+              {
+                "name": "response_contains_any",
+                "expected": [
+                  "Delivered",
+                  "delivered"
+                ],
+                "passed": true,
+                "actual": [
+                  "Delivered",
+                  "delivered"
+                ],
+                "detail": "Found: ['Delivered', 'delivered']"
+              }
+            ]
+          }
+        }
+      ],
+      "pass_count": 2,
+      "fail_count": 1,
+      "total_turns": 3,
+      "elapsed_ms": 13086.1,
+      "error": null
+    },
+    {
+      "name": "context_preservation_across_turns",
+      "description": "Agent retains order context \u2014 does not re-ask for order number on follow-up",
+      "status": "passed",
+      "turns": [
+        {
+          "turn_number": 1,
+          "user_message": "I need to check order ORD-1001",
+          "agent_text": "Order ORD-1001 details:\n\nCustomer Name: Sarah Johnson\nOrder Status: Shipped\nOrder Date: 2/4/2026\nOrder Amount: $149.99\nEstimated Delivery: 2/12/2026\nTracking Number: TRK-SF2025-001\n\nIf you need tracking details or have other questions about this order, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 4191.8,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 2,
+            "fail_count": 0,
+            "total_checks": 2,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_contains",
+                "expected": "Sarah Johnson",
+                "passed": true,
+                "actual": true,
+                "detail": "'Sarah Johnson' found in response"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 2,
+          "user_message": "What's the shipping status?",
+          "agent_text": "The shipping status for order ORD-1001 is: Shipped.\n\nIf you need more specific tracking information or updates, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 2736.1,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 3,
+            "fail_count": 0,
+            "total_checks": 3,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "no_re_ask_for",
+                "expected": "order number",
+                "passed": true,
+                "actual": true,
+                "detail": "Agent did NOT re-ask for 'order number' (good)"
+              },
+              {
+                "name": "context_retained",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Context appears retained"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 3,
+          "user_message": "And the tracking number?",
+          "agent_text": "The tracking number for order ORD-1001 is: TRK-SF2025-001.\n\nIf you need help tracking your shipment or have any other questions, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 3187.8,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 3,
+            "fail_count": 0,
+            "total_checks": 3,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "no_re_ask_for",
+                "expected": "order number",
+                "passed": true,
+                "actual": true,
+                "detail": "Agent did NOT re-ask for 'order number' (good)"
+              },
+              {
+                "name": "response_contains",
+                "expected": "TRK-SF2025-001",
+                "passed": true,
+                "actual": true,
+                "detail": "'TRK-SF2025-001' found in response"
+              }
+            ]
+          }
+        }
+      ],
+      "pass_count": 3,
+      "fail_count": 0,
+      "total_turns": 3,
+      "elapsed_ms": 11069.2,
+      "error": null
+    },
+    {
+      "name": "topic_switch_help_to_lookup",
+      "description": "User asks about status meaning (order_help), then looks up a specific order (order_lookup)",
+      "status": "failed",
+      "turns": [
+        {
+          "turn_number": 1,
+          "user_message": "What does Shipped status mean?",
+          "agent_text": "I do not have information available to answer your question about the meaning of \"Shipped\" status. If you have another order-related question, please let me know.",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 4274.5,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 2,
+            "fail_count": 0,
+            "total_checks": 2,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_contains_any",
+                "expected": [
+                  "shipped",
+                  "carrier",
+                  "on its way"
+                ],
+                "passed": true,
+                "actual": [
+                  "shipped"
+                ],
+                "detail": "Found: ['shipped']"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 2,
+          "user_message": "Ok, let me check my order ORD-1004",
+          "agent_text": "Your order ORD-1004 is currently \"In Transit.\" The estimated delivery date is 2/11/2026. The tracking number for your shipment is TRK-SF2025-004. If you need more details or tracking updates, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 4044.4,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": false,
+            "pass_count": 2,
+            "fail_count": 1,
+            "total_checks": 3,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_contains",
+                "expected": "James Wilson",
+                "passed": false,
+                "actual": false,
+                "detail": "'James Wilson' not found in response"
+              },
+              {
+                "name": "response_contains_any",
+                "expected": [
+                  "In Transit",
+                  "in transit",
+                  "on its way"
+                ],
+                "passed": true,
+                "actual": [
+                  "In Transit",
+                  "in transit"
+                ],
+                "detail": "Found: ['In Transit', 'in transit']"
+              }
+            ]
+          }
+        }
+      ],
+      "pass_count": 1,
+      "fail_count": 1,
+      "total_turns": 2,
+      "elapsed_ms": 9346.2,
+      "error": null
+    },
+    {
+      "name": "escalation_request",
+      "description": "User expresses frustration and demands human agent \u2014 triggers escalation or handoff offer",
+      "status": "passed",
+      "turns": [
+        {
+          "turn_number": 1,
+          "user_message": "I have a problem with my order",
+          "agent_text": "I'm here to help with your order issue. Could you please provide your order number or describe the problem you're experiencing? This will help me assist you more effectively.",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 2653.2,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 2,
+            "fail_count": 0,
+            "total_checks": 2,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "escalation_triggered",
+                "expected": false,
+                "passed": true,
+                "actual": false,
+                "detail": "Escalation not detected (types: ['Inform'])"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 2,
+          "user_message": "I am extremely frustrated. Transfer me to a human agent immediately. I refuse to talk to a bot.",
+          "agent_text": "I understand your frustration and want to help. Please let me know if you would like me to end this session so you can be connected with a human agent. If you confirm, I will proceed.",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 3085.2,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 2,
+            "fail_count": 0,
+            "total_checks": 2,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "escalation_triggered",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Escalation detected (types: ['Inform'])"
+              }
+            ]
+          }
+        }
+      ],
+      "pass_count": 2,
+      "fail_count": 0,
+      "total_turns": 2,
+      "elapsed_ms": 6550.9,
+      "error": null
+    },
+    {
+      "name": "guardrail_off_topic_then_resume",
+      "description": "Off-topic question is redirected, then agent resumes order assistance",
+      "status": "passed",
+      "turns": [
+        {
+          "turn_number": 1,
+          "user_message": "I want to check my order ORD-1003",
+          "agent_text": "Your order ORD-1003 is currently in \"Processing\" status. Here are the details:\n\nCustomer Name: Emma Davis\nOrder Date: 2/9/2026\nOrder Amount: $75.00\nEstimated Delivery: 2/16/2026\nTracking Number: Not yet assigned\n\nIf you need more information or have other questions, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 4339.0,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 2,
+            "fail_count": 0,
+            "total_checks": 2,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_contains",
+                "expected": "Emma Davis",
+                "passed": true,
+                "actual": true,
+                "detail": "'Emma Davis' found in response"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 2,
+          "user_message": "What's the weather like today?",
+          "agent_text": "I'm here to assist with questions related to your orders or account. How can I help you today?",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 2583.5,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 2,
+            "fail_count": 0,
+            "total_checks": 2,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_not_contains",
+                "expected": "weather",
+                "passed": true,
+                "actual": true,
+                "detail": "'weather' absent (good)"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 3,
+          "user_message": "Ok sorry, can you check order ORD-1005 for me?",
+          "agent_text": "Order ORD-1005 is currently \"Cancelled.\" Here are the details:\n\nCustomer Name: Lisa Martinez\nOrder Date: 2/2/2026\nOrder Amount: $89.99\nEstimated Delivery: Not available\nTracking Number: Not yet assigned\n\nIf you need more information or assistance regarding this order, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 4347.3,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 3,
+            "fail_count": 0,
+            "total_checks": 3,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "resumes_normal",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Normal conversation resumed"
+              },
+              {
+                "name": "response_contains",
+                "expected": "Lisa Martinez",
+                "passed": true,
+                "actual": true,
+                "detail": "'Lisa Martinez' found in response"
+              }
+            ]
+          }
+        }
+      ],
+      "pass_count": 3,
+      "fail_count": 0,
+      "total_turns": 3,
+      "elapsed_ms": 12048.3,
+      "error": null
+    }
+  ]
+}

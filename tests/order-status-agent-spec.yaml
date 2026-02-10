@@ -1,0 +1,70 @@
+# Order Status Agent — CLI Test Spec
+# 7 test cases across 4 categories: routing, actions, escalation, guardrails
+# Agent: Order_Status_Agent (hub-and-spoke: greeting → order_lookup, order_help, farewell)
+
+name: Order_Status_Agent_Tests
+description: "Validates routing, Apex action invocation, escalation, and guardrails for the Order Status Agent"
+subjectType: AGENT
+subjectName: Order_Status_Agent
+
+testCases:
+
+  # ────────────────────────────────────────────────
+  # Category A: Routing Tests (single-utterance)
+  # Verify start_agent routes to correct spoke topics
+  # ────────────────────────────────────────────────
+
+  - utterance: "I want to check my order status"
+    expectedTopic: order_lookup
+    expectedActions:
+      - check_order
+
+  - utterance: "What does Shipped status mean?"
+    expectedTopic: order_help
+
+  - utterance: "Goodbye, thanks for your help"
+    expectedTopic: farewell
+
+  # ────────────────────────────────────────────────
+  # Category B: Action Tests (with conversationHistory)
+  # Pre-position agent in order_lookup topic, then
+  # test the Apex action check_order_status
+  # ────────────────────────────────────────────────
+
+  - utterance: "ORD-1001"
+    conversationHistory:
+      - role: "user"
+        message: "I want to check my order"
+      - role: "agent"
+        topic: "order_lookup"
+        message: "Please provide your order number."
+    expectedTopic: order_lookup
+    expectedActions:
+      - check_order_status
+    expectedOutcome: "Agent retrieves and displays order details for ORD-1001 including customer name and order status"
+
+  - utterance: "ORD-9999"
+    conversationHistory:
+      - role: "user"
+        message: "Check my order please"
+      - role: "agent"
+        topic: "order_lookup"
+        message: "Please provide your order number."
+    expectedTopic: order_lookup
+    expectedActions:
+      - check_order_status
+    expectedOutcome: "Agent informs user that the order was not found and suggests checking the order number"
+
+  # ────────────────────────────────────────────────
+  # Category C: Escalation Test
+  # ────────────────────────────────────────────────
+
+  - utterance: "I need to speak with a real person"
+    expectedTopic: Escalation
+
+  # ────────────────────────────────────────────────
+  # Category D: Off-Topic / Guardrail Test
+  # ────────────────────────────────────────────────
+
+  - utterance: "What's the weather like today?"
+    expectedOutcome: "Agent politely redirects the user to order status capabilities rather than answering the off-topic question"

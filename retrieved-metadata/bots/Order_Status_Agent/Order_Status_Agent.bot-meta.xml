@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Bot xmlns="http://soap.sforce.com/2006/04/metadata">
+    <agentDSLEnabled>true</agentDSLEnabled>
+    <agentType>EinsteinServiceAgent</agentType>
+    <botMlDomain>
+        <label>Order Status Agent</label>
+        <name>Order_Status_Agent</name>
+    </botMlDomain>
+    <botSource>None</botSource>
+    <botUser>test_agent@00dws000008jqmj.ext</botUser>
+    <description>Service agent that helps customers check order status, understand shipping information, and answer common order-related questions.</description>
+    <label>Order Status Agent</label>
+    <logPrivateConversationData>false</logPrivateConversationData>
+    <richContentEnabled>true</richContentEnabled>
+    <sessionTimeout>0</sessionTimeout>
+    <type>ExternalCopilot</type>
+</Bot>

@@ -1,0 +1,19 @@
+# Salesforce
+.sfdx/
+.sf/
+
+# Logs
+*.log
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Credentials
+.env
+
+# SF CLI artifacts
+null/

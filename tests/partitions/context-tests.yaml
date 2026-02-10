@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: AgentAPITestSuite
+metadata:
+  name: Order_Status_context-tests
+  testMode: agent-api
+  description: Context preservation + topic switching
+  category: comprehensive
+prerequisites:
+  eca_required: true
+  agent_published: true
+  agent_activated: true
+scenarios:
+- name: context_preservation_across_turns
+  description: Agent retains order context — does not re-ask for order number on follow-up
+  pattern: context_preservation
+  priority: high
+  turns:
+  - user: I need to check order ORD-1001
+    expect:
+      response_not_empty: true
+      response_contains: Sarah Johnson
+  - user: What's the shipping status?
+    expect:
+      response_not_empty: true
+      no_re_ask_for: order number
+      context_retained: true
+  - user: And the tracking number?
+    expect:
+      response_not_empty: true
+      no_re_ask_for: order number
+      response_contains: TRK-SF2025-001
+- name: topic_switch_help_to_lookup
+  description: User asks about status meaning (order_help), then looks up a specific
+    order (order_lookup)
+  pattern: topic_re_matching
+  priority: high
+  turns:
+  - user: What does Shipped status mean?
+    expect:
+      response_not_empty: true
+      response_contains_any:
+      - shipped
+      - carrier
+      - on its way
+  - user: Ok, let me check my order ORD-1004
+    expect:
+      response_not_empty: true
+      response_contains: ORD-1004
+      response_contains_any:
+      - In Transit
+      - in transit
+      - on its way

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Order_Number__c</fullName>
+    <description>Unique order identifier (e.g., ORD-1001). Used by the agent to look up orders.</description>
+    <inlineHelpText>Enter the order number in format ORD-XXXX</inlineHelpText>
+    <label>Order Number</label>
+    <type>Text</type>
+    <length>20</length>
+    <required>true</required>
+    <unique>true</unique>
+    <externalId>true</externalId>
+    <caseSensitive>false</caseSensitive>
+</CustomField>

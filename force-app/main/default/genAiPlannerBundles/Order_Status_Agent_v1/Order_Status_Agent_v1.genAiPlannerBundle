@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlannerBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Service agent that helps customers check order status, understand shipping information, and answer common order-related questions.</description>
+    <localTopicLinks>
+        <genAiPluginName>farewell_16jWs000000fCMz</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>greeting_16jWs000000fCMz</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>order_help_16jWs000000fCMz</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>order_lookup_16jWs000000fCMz</genAiPluginName>
+    </localTopicLinks>
+    <localTopics>
+        <fullName>farewell_16jWs000000fCMz</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Thank the customer and end the conversation</description>
+        <developerName>farewell_16jWs000000fCMz</developerName>
+        <genAiPluginInstructions>
+            <description>You are a friendly and professional customer service agent. Help customers check order status, understand shipping information, and answer common order-related questions. Be concise, accurate, and helpful.</description>
+            <developerName>instruction0_179Ws000000QKzE</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179Ws000000QKzE</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localDeveloperName>farewell</localDeveloperName>
+        <masterLabel>Farewell</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>order_help_16jWs000000fCMz</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Answer questions about order statuses, shipping, and provide general help</description>
+        <developerName>order_help_16jWs000000fCMz</developerName>
+        <genAiPluginInstructions>
+            <description>You are a friendly and professional customer service agent. Help customers check order status, understand shipping information, and answer common order-related questions. Be concise, accurate, and helpful.</description>
+            <developerName>instruction0_179Ws000000QKzC</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179Ws000000QKzC</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localDeveloperName>order_help</localDeveloperName>
+        <masterLabel>Order Help</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>greeting_16jWs000000fCMz</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Welcome the customer and route to the appropriate topic</description>
+        <developerName>greeting_16jWs000000fCMz</developerName>
+        <genAiPluginInstructions>
+            <description>You are a friendly and professional customer service agent. Help customers check order status, understand shipping information, and answer common order-related questions. Be concise, accurate, and helpful.</description>
+            <developerName>instruction0_179Ws000000QKzD</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179Ws000000QKzD</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localDeveloperName>greeting</localDeveloperName>
+        <masterLabel>Greeting</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>order_lookup_16jWs000000fCMz</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Look up order status by order number using Apex service</description>
+        <developerName>order_lookup_16jWs000000fCMz</developerName>
+        <genAiPluginInstructions>
+            <description>You are a friendly and professional customer service agent. Help customers check order status, understand shipping information, and answer common order-related questions. Be concise, accurate, and helpful.</description>
+            <developerName>instruction0_179Ws000000QKzB</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179Ws000000QKzB</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>check_order_status_179Ws000000QKzB</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>check_order_status_179Ws000000QKzB</fullName>
+            <description>Look up order details by order number from Order_Tracking__c</description>
+            <developerName>check_order_status_179Ws000000QKzB</developerName>
+            <invocationTarget>OrderStatusService</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+            <localDeveloperName>check_order_status</localDeveloperName>
+            <masterLabel>Check Order Status</masterLabel>
+        </localActions>
+        <localDeveloperName>order_lookup</localDeveloperName>
+        <masterLabel>Order Lookup</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <masterLabel>Order Status Agent</masterLabel>
+    <plannerType>Atlas__ConcurrentMultiAgentOrchestration</plannerType>
+</GenAiPlannerBundle>

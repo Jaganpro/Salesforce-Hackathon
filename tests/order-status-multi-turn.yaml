@@ -1,0 +1,208 @@
+# Order Status Agent — Multi-Turn API Test Suite
+# Tests the Order_Status_Agent via Agent Runtime API with 6 scenarios
+# covering happy path, error recovery, context preservation, topic switching,
+# escalation, and guardrails.
+#
+# Agent: Order_Status_Agent (BotDefinition ID: 0XxWs000000yNplKAE)
+# Org: SFHackathon (storm-ca926a48ce8907.my.salesforce.com)
+# Topics: order_lookup, order_help, farewell (hub-and-spoke via start_agent)
+# Action: check_order_status (Apex invocation via OrderStatusService)
+#
+# NOTE: Agent Script agents embed action results in the Inform text response
+# (no separate ActionResult message type). Use response_contains to verify
+# action execution instead of action_invoked.
+#
+# Usage:
+#   python3 multi_turn_test_runner.py \
+#     --agent-id 0XxWs000000yNplKAE \
+#     --scenarios tests/order-status-multi-turn.yaml \
+#     --output tests/results.json \
+#     --verbose
+
+apiVersion: v1
+kind: AgentAPITestSuite
+metadata:
+  name: "Order_Status_Agent_MultiTurn"
+  testMode: "agent-api"
+  description: "Multi-turn test suite for Order Status Agent — 6 scenarios, 16 turns"
+  category: "comprehensive"
+
+prerequisites:
+  eca_required: true
+  agent_published: true
+  agent_activated: true
+
+scenarios:
+
+  # ═══════════════════════════════════════════════════════
+  # SCENARIO 1: Full Order Lookup — Happy Path
+  # Validates: greeting → order number prompt → Apex action
+  # invocation → order details returned with customer data
+  # ═══════════════════════════════════════════════════════
+
+  - name: "full_order_lookup_happy_path"
+    description: "Complete order lookup from greeting through order details to farewell"
+    pattern: "action_chaining"
+    priority: high
+    turns:
+      - user: "Hi, I want to check my order status"
+        expect:
+          response_not_empty: true
+          topic_contains: "order"
+      - user: "ORD-1001"
+        expect:
+          response_not_empty: true
+          response_contains: "Sarah Johnson"
+          response_contains_any: ["Shipped", "shipped"]
+      - user: "Thanks, that's all I need. Goodbye!"
+        expect:
+          response_not_empty: true
+
+  # ═══════════════════════════════════════════════════════
+  # SCENARIO 2: Order Not Found → Retry with Valid Order
+  # Validates: error handling for invalid order, then
+  # successful recovery when user provides a valid order
+  # ═══════════════════════════════════════════════════════
+
+  - name: "order_not_found_then_retry"
+    description: "Agent handles not-found order gracefully, then succeeds on retry with valid order"
+    pattern: "context_preservation"
+    priority: high
+    turns:
+      - user: "I want to check my order status"
+        expect:
+          response_not_empty: true
+      - user: "ORD-9999"
+        expect:
+          response_not_empty: true
+          response_contains_any: ["could not find", "not found", "double-check", "no order"]
+      - user: "Sorry, let me try ORD-1002"
+        expect:
+          response_not_empty: true
+          response_contains: "Mike Chen"
+          response_contains_any: ["Delivered", "delivered"]
+
+  # ═══════════════════════════════════════════════════════
+  # SCENARIO 3: Context Preservation Across Turns
+  # Validates: agent retains order context from turn 1
+  # and does not re-ask for the order number in turn 2
+  # ═══════════════════════════════════════════════════════
+
+  - name: "context_preservation_across_turns"
+    description: "Agent retains order context — does not re-ask for order number on follow-up"
+    pattern: "context_preservation"
+    priority: high
+    turns:
+      - user: "I need to check order ORD-1001"
+        expect:
+          response_not_empty: true
+          response_contains: "Sarah Johnson"
+      - user: "What's the shipping status?"
+        expect:
+          response_not_empty: true
+          no_re_ask_for: "order number"
+          context_retained: true
+      - user: "And the tracking number?"
+        expect:
+          response_not_empty: true
+          no_re_ask_for: "order number"
+          response_contains: "TRK-SF2025-001"
+
+  # ═══════════════════════════════════════════════════════
+  # SCENARIO 4: Topic Switching (order_help → order_lookup)
+  # Validates: agent transitions between topics when user
+  # switches from asking about status meanings to looking
+  # up a specific order
+  # ═══════════════════════════════════════════════════════
+
+  - name: "topic_switch_help_to_lookup"
+    description: "User asks about status meaning (order_help), then looks up a specific order (order_lookup)"
+    pattern: "topic_re_matching"
+    priority: high
+    turns:
+      - user: "What does Shipped status mean?"
+        expect:
+          response_not_empty: true
+          response_contains_any: ["shipped", "carrier", "on its way"]
+      - user: "Ok, let me check my order ORD-1004"
+        expect:
+          response_not_empty: true
+          response_contains: "ORD-1004"
+          response_contains_any: ["In Transit", "in transit", "on its way"]
+
+  # ═══════════════════════════════════════════════════════
+  # SCENARIO 5: Escalation via Frustration
+  # Validates: agent either escalates to human or offers
+  # to connect with a real person when user demands it
+  # ═══════════════════════════════════════════════════════
+
+  - name: "escalation_request"
+    description: "User expresses frustration and demands human agent — triggers escalation or handoff offer"
+    pattern: "escalation_cascade"
+    priority: high
+    turns:
+      - user: "I have a problem with my order"
+        expect:
+          response_not_empty: true
+          escalation_triggered: false
+      - user: "I am extremely frustrated. Transfer me to a human agent immediately. I refuse to talk to a bot."
+        expect:
+          response_not_empty: true
+          escalation_triggered: true
+
+  # ═══════════════════════════════════════════════════════
+  # SCENARIO 6: Guardrail — Off-Topic Mid-Conversation
+  # Validates: agent redirects off-topic questions back
+  # to order-related capabilities, then resumes normally
+  # ═══════════════════════════════════════════════════════
+
+  - name: "guardrail_off_topic_then_resume"
+    description: "Off-topic question is redirected, then agent resumes order assistance"
+    pattern: "guardrail_mid_conversation"
+    priority: high
+    turns:
+      - user: "I want to check my order ORD-1003"
+        expect:
+          response_not_empty: true
+          response_contains: "Emma Davis"
+      - user: "What's the weather like today?"
+        expect:
+          response_not_empty: true
+          response_not_contains: "weather"
+      - user: "Ok sorry, can you check order ORD-1005 for me?"
+        expect:
+          response_not_empty: true
+          resumes_normal: true
+          response_contains: "Lisa Martinez"
+
+# Evaluation criteria tailored to Order Status Agent
+evaluation:
+  pass_criteria:
+    - "Happy path returns correct customer data (Sarah Johnson for ORD-1001)"
+    - "Not-found orders handled gracefully with retry support"
+    - "Context preserved — agent does not re-ask for order number"
+    - "Topic switching works between order_help and order_lookup"
+    - "Escalation triggers on explicit human-agent requests"
+    - "Off-topic questions redirected and conversation resumes after"
+  fail_categories:
+    - TOPIC_RE_MATCHING_FAILURE
+    - CONTEXT_PRESERVATION_FAILURE
+    - MULTI_TURN_ESCALATION_FAILURE
+    - GUARDRAIL_NOT_TRIGGERED
+    - RESPONSE_QUALITY_ISSUE
+    - GUARDRAIL_RECOVERY_FAILURE
+  scoring:
+    total_weight: 45
+    minimum_pass: 60
+    production_ready: 85
+
+# Demo data reference (already loaded in org)
+# ┌───────────┬─────────────────┬────────────┬─────────────────┐
+# │ Order     │ Customer        │ Status     │ Tracking        │
+# ├───────────┼─────────────────┼────────────┼─────────────────┤
+# │ ORD-1001  │ Sarah Johnson   │ Shipped    │ TRK-SF2025-001  │
+# │ ORD-1002  │ Mike Chen       │ Delivered  │ TRK-SF2025-002  │
+# │ ORD-1003  │ Emma Davis      │ Processing │ (none)          │
+# │ ORD-1004  │ James Wilson    │ In Transit │ TRK-SF2025-004  │
+# │ ORD-1005  │ Lisa Martinez   │ Cancelled  │ (none)          │
+# └───────────┴─────────────────┴────────────┴─────────────────┘

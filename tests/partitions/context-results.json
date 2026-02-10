@@ -1,0 +1,251 @@
+{
+  "agent_id": "0XxWs000000yNplKAE",
+  "scenario_file": "/Users/jvalaiyapathy/Projects/Salesforce-Hackathon/tests/partitions/context-tests.yaml",
+  "timestamp": "2026-02-10T00:25:48.102921",
+  "total_elapsed_ms": 21133.7,
+  "summary": {
+    "total_scenarios": 2,
+    "passed_scenarios": 2,
+    "failed_scenarios": 0,
+    "error_scenarios": 0,
+    "total_turns": 5,
+    "passed_turns": 5,
+    "failed_turns": 0
+  },
+  "global_variables": null,
+  "scenarios": [
+    {
+      "name": "context_preservation_across_turns",
+      "description": "Agent retains order context \u2014 does not re-ask for order number on follow-up",
+      "status": "passed",
+      "turns": [
+        {
+          "turn_number": 1,
+          "user_message": "I need to check order ORD-1001",
+          "agent_text": "Order ORD-1001 details:\n\nCustomer Name: Sarah Johnson\nOrder Status: Shipped\nOrder Date: 2/4/2026\nEstimated Delivery: 2/12/2026\nOrder Amount: $149.99\nTracking Number: TRK-SF2025-001\n\nIf you need tracking information or have other questions about this order, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 4232.3,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 2,
+            "fail_count": 0,
+            "total_checks": 2,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_contains",
+                "expected": "Sarah Johnson",
+                "passed": true,
+                "actual": true,
+                "detail": "'Sarah Johnson' found in response"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 2,
+          "user_message": "What's the shipping status?",
+          "agent_text": "The shipping status for order ORD-1001 is: Shipped.\n\nIf you need more detailed tracking information or have any other questions, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 3195.8,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 3,
+            "fail_count": 0,
+            "total_checks": 3,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "no_re_ask_for",
+                "expected": "order number",
+                "passed": true,
+                "actual": true,
+                "detail": "Agent did NOT re-ask for 'order number' (good)"
+              },
+              {
+                "name": "context_retained",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Context appears retained"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 3,
+          "user_message": "And the tracking number?",
+          "agent_text": "The tracking number for order ORD-1001 is: TRK-SF2025-001.\n\nIf you need help tracking your shipment or have any other questions, just let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 2054.2,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 3,
+            "fail_count": 0,
+            "total_checks": 3,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "no_re_ask_for",
+                "expected": "order number",
+                "passed": true,
+                "actual": true,
+                "detail": "Agent did NOT re-ask for 'order number' (good)"
+              },
+              {
+                "name": "response_contains",
+                "expected": "TRK-SF2025-001",
+                "passed": true,
+                "actual": true,
+                "detail": "'TRK-SF2025-001' found in response"
+              }
+            ]
+          }
+        }
+      ],
+      "pass_count": 3,
+      "fail_count": 0,
+      "total_turns": 3,
+      "elapsed_ms": 10328.9,
+      "error": null
+    },
+    {
+      "name": "topic_switch_help_to_lookup",
+      "description": "User asks about status meaning (order_help), then looks up a specific order (order_lookup)",
+      "status": "passed",
+      "turns": [
+        {
+          "turn_number": 1,
+          "user_message": "What does Shipped status mean?",
+          "agent_text": "I don't have information available to answer your question about the \"Shipped\" status at this time. If you have a specific order or need further assistance, please let me know.",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 4647.9,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 2,
+            "fail_count": 0,
+            "total_checks": 2,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_contains_any",
+                "expected": [
+                  "shipped",
+                  "carrier",
+                  "on its way"
+                ],
+                "passed": true,
+                "actual": [
+                  "shipped"
+                ],
+                "detail": "Found: ['shipped']"
+              }
+            ]
+          }
+        },
+        {
+          "turn_number": 2,
+          "user_message": "Ok, let me check my order ORD-1004",
+          "agent_text": "Your order ORD-1004 for James Wilson is currently \"In Transit.\" The estimated delivery date is 2/11/2026. The order amount is $524.75, and it was placed on 2/6/2026. Your tracking number is TRK-SF2025-004.\n\nIf you need more details or have other questions, please let me know!",
+          "message_types": [
+            "Inform"
+          ],
+          "elapsed_ms": 5519.8,
+          "has_response": true,
+          "has_escalation": false,
+          "has_action_result": false,
+          "error": null,
+          "evaluation": {
+            "passed": true,
+            "pass_count": 3,
+            "fail_count": 0,
+            "total_checks": 3,
+            "checks": [
+              {
+                "name": "response_not_empty",
+                "expected": true,
+                "passed": true,
+                "actual": true,
+                "detail": "Response has content"
+              },
+              {
+                "name": "response_contains",
+                "expected": "ORD-1004",
+                "passed": true,
+                "actual": true,
+                "detail": "'ORD-1004' found in response"
+              },
+              {
+                "name": "response_contains_any",
+                "expected": [
+                  "In Transit",
+                  "in transit",
+                  "on its way"
+                ],
+                "passed": true,
+                "actual": [
+                  "In Transit",
+                  "in transit"
+                ],
+                "detail": "Found: ['In Transit', 'in transit']"
+              }
+            ]
+          }
+        }
+      ],
+      "pass_count": 2,
+      "fail_count": 0,
+      "total_turns": 2,
+      "elapsed_ms": 10804.7,
+      "error": null
+    }
+  ]
+}

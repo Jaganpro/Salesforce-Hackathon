@@ -1,0 +1,199 @@
+# Order Status Agent — Hub-and-Spoke Architecture
+# ================================================
+# Checks order status via apex://OrderStatusService → Order_Tracking__c
+# Topics: greeting (hub) → order_lookup, order_help, farewell (spokes)
+
+config:
+   developer_name: "Order_Status_Agent"
+   agent_description: "Service agent that helps customers check order status, understand shipping information, and answer common order-related questions."
+   agent_type: "AgentforceServiceAgent"
+   default_agent_user: "test_agent@00dws000008jqmj.ext"
+
+variables:
+   order_found: mutable boolean = False
+      description: "Whether the last order lookup found a matching record"
+   lookup_attempted: mutable boolean = False
+      description: "Whether a lookup has been attempted in the current flow"
+   order_status: mutable string = ""
+      description: "Current fulfillment status of the order"
+   tracking_number: mutable string = ""
+      description: "Carrier tracking number for the order"
+   estimated_delivery: mutable string = ""
+      description: "Estimated delivery date"
+   customer_name: mutable string = ""
+      description: "Name on the order"
+   order_amount: mutable string = ""
+      description: "Order total amount in USD"
+   order_date: mutable string = ""
+      description: "Date the order was placed"
+
+system:
+   messages:
+      welcome: "Hello! I can help you check the status of your order. Just provide your order number and I'll look it up for you."
+      error: "I apologize, something went wrong. Let me try again."
+   instructions: "You are a friendly and professional customer service agent. Help customers check order status, understand shipping information, and answer common order-related questions. Be concise, accurate, and helpful."
+
+start_agent greeting:
+   description: "Welcome the customer and route to the appropriate topic"
+   reasoning:
+      instructions: |
+         Welcome the customer warmly and determine their intent:
+         - If they want to check an order status or mention an order number, route to order_lookup
+         - If they have questions about shipping, statuses, or need general help, route to order_help
+         - If they want to say goodbye or end the conversation, route to farewell
+      actions:
+         check_order: @utils.transition to @topic.order_lookup
+            description: "Customer wants to check order status or has an order number"
+         get_help: @utils.transition to @topic.order_help
+            description: "Customer has questions about orders, shipping, or needs assistance"
+         say_goodbye: @utils.transition to @topic.farewell
+            description: "Customer wants to end the conversation"
+
+# ============================================================
+# SPOKE: Order Lookup (Apex action with post-action check)
+# ============================================================
+
+topic order_lookup:
+   description: "Look up order status by order number using Apex service"
+
+   actions:
+      check_order_status:
+         description: "Look up order details by order number from Order_Tracking__c"
+         inputs:
+            order_number: string
+               description: "The order number to look up (e.g., ORD-1001)"
+         outputs:
+            order_found: boolean
+               description: "Whether a matching order was found"
+            order_status: string
+               description: "Current fulfillment status"
+            tracking_number: string
+               description: "Carrier tracking number"
+            estimated_delivery: string
+               description: "Estimated delivery date"
+            customer_name: string
+               description: "Name on the order"
+            order_amount: string
+               description: "Order total in USD"
+            order_date: string
+               description: "Date the order was placed"
+         target: "apex://OrderStatusService"
+
+   reasoning:
+      instructions: ->
+         # POST-ACTION: Order was found — display formatted results
+         if @variables.order_found == True:
+            | I found the order. Here are the details:
+            | - **Customer:** {!@variables.customer_name}
+            | - **Status:** {!@variables.order_status}
+            | - **Tracking Number:** {!@variables.tracking_number}
+            | - **Estimated Delivery:** {!@variables.estimated_delivery}
+            | - **Order Amount:** {!@variables.order_amount}
+            | - **Order Date:** {!@variables.order_date}
+            |
+            | Would you like to check another order, or is there anything else I can help with?
+
+         # POST-ACTION: Order was NOT found
+         if @variables.lookup_attempted == True and @variables.order_found == False:
+            | I couldn't find an order with that number. Please double-check and try again.
+            | Order numbers typically look like **ORD-1001**.
+            set @variables.lookup_attempted = False
+
+         # INITIAL STATE: No lookup attempted yet
+         if @variables.lookup_attempted == False and @variables.order_found == False:
+            | Please provide your order number and I'll look it up for you.
+            | Order numbers look like **ORD-1001**.
+
+      actions:
+         lookup_order: @actions.check_order_status
+            description: "Look up order by order number"
+            with order_number = ...
+            set @variables.order_found = @outputs.order_found
+            set @variables.order_status = @outputs.order_status
+            set @variables.tracking_number = @outputs.tracking_number
+            set @variables.estimated_delivery = @outputs.estimated_delivery
+            set @variables.customer_name = @outputs.customer_name
+            set @variables.order_amount = @outputs.order_amount
+            set @variables.order_date = @outputs.order_date
+            set @variables.lookup_attempted = True
+
+         clear_and_search_again: @utils.setVariables
+            description: "Clear current results and look up a different order"
+            available when @variables.order_found == True
+            with order_found = False
+            with lookup_attempted = False
+            with order_status = ""
+            with tracking_number = ""
+            with estimated_delivery = ""
+            with customer_name = ""
+            with order_amount = ""
+            with order_date = ""
+
+         get_help: @utils.transition to @topic.order_help
+            description: "Get help with order status meanings or shipping questions"
+
+         say_goodbye: @utils.transition to @topic.farewell
+            description: "End the conversation"
+
+# ============================================================
+# SPOKE: Order Help (FAQ and escalation)
+# ============================================================
+
+topic order_help:
+   description: "Answer questions about order statuses, shipping, and provide general help"
+   reasoning:
+      instructions: |
+         Help the customer understand order statuses and shipping information.
+
+         **Order Status Meanings:**
+         - **Processing** — Order received and being prepared for shipment
+         - **Shipped** — Order has left the warehouse
+         - **In Transit** — Order is on its way to the delivery address
+         - **Delivered** — Order has been delivered successfully
+         - **Cancelled** — Order was cancelled before shipment
+         - **Returned** — Order was returned after delivery
+
+         **Common Questions:**
+         - Shipping typically takes 3-5 business days after the order ships
+         - Tracking numbers become available once the order has shipped
+         - For urgent issues or complex problems, offer to transfer to a human agent
+
+         If the customer wants to look up a specific order, route them to order_lookup.
+      actions:
+         check_order: @utils.transition to @topic.order_lookup
+            description: "Customer wants to look up a specific order"
+
+         escalate_now: @utils.escalate
+            description: "Transfer to a human agent for complex issues"
+
+         say_goodbye: @utils.transition to @topic.farewell
+            description: "Customer wants to end the conversation"
+
+         back_to_start: @utils.transition to @topic.greeting
+            description: "Return to main menu"
+
+# ============================================================
+# SPOKE: Farewell (goodbye + summary)
+# ============================================================
+
+topic farewell:
+   description: "Thank the customer and end the conversation"
+   reasoning:
+      instructions: ->
+         if @variables.order_found == True:
+            | Thank you for checking on your order! Here's a quick summary:
+            | - **Customer:** {!@variables.customer_name}
+            | - **Status:** {!@variables.order_status}
+            |
+            | Have a great day! Feel free to come back anytime.
+
+         if @variables.order_found == False:
+            | Thank you for reaching out! If you need help in the future, don't hesitate to ask.
+            | Have a great day!
+
+      actions:
+         check_another: @utils.transition to @topic.order_lookup
+            description: "Customer wants to check an order before leaving"
+
+         back_to_start: @utils.transition to @topic.greeting
+            description: "Return to main menu"
